@@ -1,0 +1,49 @@
+services:
+  node1:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: ["node", "--id", "1", "--raft-addr", "0.0.0.0:7001", "--client-addr", "0.0.0.0:8001", "--data-dir", "/data", "--peers", "1=node1:7001,2=node2:7002,3=node3:7003"]
+    ports: ["8001:8001"]
+    volumes: ["n1_data:/data"]
+
+  node2:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: ["node", "--id", "2", "--raft-addr", "0.0.0.0:7002", "--client-addr", "0.0.0.0:8002", "--data-dir", "/data", "--peers", "1=node1:7001,2=node2:7002,3=node3:7003"]
+    ports: ["8002:8002"]
+    volumes: ["n2_data:/data"]
+
+  node3:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: ["node", "--id", "3", "--raft-addr", "0.0.0.0:7003", "--client-addr", "0.0.0.0:8003", "--data-dir", "/data", "--peers", "1=node1:7001,2=node2:7002,3=node3:7003"]
+    ports: ["8003:8003"]
+    volumes: ["n3_data:/data"]
+
+  node4:
+    profiles: ["five-node"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: ["node", "--id", "4", "--raft-addr", "0.0.0.0:7004", "--client-addr", "0.0.0.0:8004", "--data-dir", "/data", "--peers", "1=node1:7001,2=node2:7002,3=node3:7003,4=node4:7004,5=node5:7005"]
+    ports: ["8004:8004"]
+    volumes: ["n4_data:/data"]
+
+  node5:
+    profiles: ["five-node"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: ["node", "--id", "5", "--raft-addr", "0.0.0.0:7005", "--client-addr", "0.0.0.0:8005", "--data-dir", "/data", "--peers", "1=node1:7001,2=node2:7002,3=node3:7003,4=node4:7004,5=node5:7005"]
+    ports: ["8005:8005"]
+    volumes: ["n5_data:/data"]
+
+volumes:
+  n1_data:
+  n2_data:
+  n3_data:
+  n4_data:
+  n5_data:

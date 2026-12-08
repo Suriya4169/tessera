@@ -1,0 +1,13 @@
+[package]
+name = "tessera"
+version = "0.1.0"
+edition = "2021"
+description = "Raft-based distributed key-value store with deterministic simulation testing (DST)"
+
+[lib]
+name = "tessera"
+path = "src/lib.rs"
+
+[[bin]]
+name = "tessera"
+path = "src/main.rs"

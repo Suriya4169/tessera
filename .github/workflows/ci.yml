@@ -1,0 +1,29 @@
+name: Tessera CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  schedule:
+    - cron: '0 3 * * *' # Nightly large fuzz run
+
+jobs:
+  test-and-corpus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run unit, property, and bug-injection tests
+        run: cargo test --release
+      - name: Run fixed seed corpus (200 seeds)
+        run: cargo run --release -- fuzz --start 1 --count 200 --threads 4
+
+  nightly-fuzz:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Nightly 10,000-seed fuzz run
+        run: cargo run --release -- fuzz --start 1 --count 10000 --threads 4 --stop-on-first
