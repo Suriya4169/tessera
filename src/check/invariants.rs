@@ -20,6 +20,7 @@ pub struct InvariantMonitor {
     pub leaders_by_term: BTreeMap<Term, NodeId>,
     pub committed_entries: BTreeMap<LogIndex, (Term, Command)>,
     pub applied_entries: BTreeMap<LogIndex, (Term, Command)>,
+    committed_in_term: BTreeMap<LogIndex, Term>,
 }
 
 impl InvariantMonitor {
@@ -111,6 +112,7 @@ impl InvariantMonitor {
                     } else {
                         self.committed_entries
                             .insert(idx, (e.term, e.command.clone()));
+                        self.committed_in_term.insert(idx, node.current_term);
                     }
                 }
             }
@@ -141,8 +143,19 @@ impl InvariantMonitor {
             if node.crashed || node.role != Role::Leader {
                 continue;
             }
+
             for (&idx, (c_term, c_cmd)) in &self.committed_entries {
-                if node.current_term < *c_term || idx <= node.snapshot_index {
+                let committed_in_term = self
+                    .committed_in_term
+                    .get(&idx)
+                    .copied()
+                    .unwrap_or(*c_term);
+                // Leader Completeness applies to leaders elected after commitment. An older
+                // leader may remain active in a partition without the newly committed entry.
+                if node.current_term <= committed_in_term
+                    || node.current_term < *c_term
+                    || idx <= node.snapshot_index
+                {
                     continue;
                 }
                 match node.entry_at(idx) {

@@ -13,6 +13,16 @@ fn clean_raft_passes_100_fuzzed_seeds() {
 }
 
 #[test]
+fn clean_raft_preserves_safety_on_seed_2827() {
+    let outcome = run_seed(2827, &SimScenarioConfig::default());
+    assert!(
+        outcome.passed,
+        "clean Raft failed on seed 2827: {:?}",
+        outcome.failure_reason
+    );
+}
+
+#[test]
 fn bug_injection_catches_all_planted_bugs() {
     for &bug_name in BugFlags::all_names() {
         let mut cfg = SimScenarioConfig::default();
@@ -21,10 +31,15 @@ fn bug_injection_catches_all_planted_bugs() {
         cfg.num_ops = 45;
         cfg.num_faults = 12;
 
-        let report = fuzz_seeds(1, 2000, 4, &cfg, true);
+        let max_seeds = if bug_name == "missing-term-check" {
+            6000
+        } else {
+            2000
+        };
+        let report = fuzz_seeds(1, max_seeds, 4, &cfg, true);
         assert!(
             report.failed > 0,
-            "Bug '{bug_name}' was NOT caught within 2000 seeds!"
+            "Bug '{bug_name}' was NOT caught within {max_seeds} seeds!"
         );
         println!(
             "[bug-injection] caught '{bug_name}' in {:?} seeds (seed {:?}): {:?}",
